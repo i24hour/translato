@@ -79,6 +79,7 @@ class BubbleFlowTest {
     }
 
     private fun focusPanel() {
+        ShadowLooper.idleMainLooper() // Android attaches a window before giving it focus.
         panel!!.onWindowFocusChanged(true)
         ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
     }

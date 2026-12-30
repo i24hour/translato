@@ -9,13 +9,16 @@ import android.provider.Settings
 class TextActionActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)
-            ?: intent.getCharSequenceExtra(Intent.EXTRA_TEXT)
-        if (!Settings.canDrawOverlays(this)) {
+        val text = (intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)
+            ?: intent.getCharSequenceExtra(Intent.EXTRA_TEXT))
+            ?.take(10_000)?.toString() // Longer text is not translated, and huge extras crash the call.
+        val watcher = CopyWatcherService.instance
+        if (watcher != null) {
+            if (!text.isNullOrBlank()) watcher.translate(text)
+        } else if (!Settings.canDrawOverlays(this)) {
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } else if (!text.isNullOrBlank()) {
-            // Longer text would not be translated anyway, and huge extras crash the call.
-            BubbleService.start(this, text.take(10_000).toString())
+            BubbleService.start(this, text)
         }
         finish()
     }

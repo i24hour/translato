@@ -26,6 +26,7 @@ import java.util.Locale
 class TranslationPanel(
     private val context: Context,
     private val windowManager: WindowManager,
+    private val windowType: Int,
     private val engine: TranslationEngine,
     private val givenText: String?,
     private val onClosed: (TranslationPanel) -> Unit,
@@ -53,7 +54,7 @@ class TranslationPanel(
     fun show() {
         val params = LayoutParams(
             LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT,
-            LayoutParams.TYPE_APPLICATION_OVERLAY,
+            windowType,
             LayoutParams.FLAG_NOT_TOUCH_MODAL or LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.BOTTOM }
@@ -72,17 +73,8 @@ class TranslationPanel(
     private fun onFocused() {
         if (givenText != null || clipboardRequested) return
         clipboardRequested = true
-        readClipboard(attemptsLeft = 4)
-    }
-
-    /** The clipboard can still be refused for a moment after focus arrives, so try again. */
-    private fun readClipboard(attemptsLeft: Int) {
-        if (!open) return
-        val text = clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)
-        when {
-            !text.isNullOrBlank() -> translate(text.toString())
-            attemptsLeft > 0 -> root.postDelayed({ readClipboard(attemptsLeft - 1) }, 80)
-            else -> showMessage(R.string.nothing_copied)
+        clipboard.readText(root) { text ->
+            if (text != null) translate(text) else showMessage(R.string.nothing_copied)
         }
     }
 

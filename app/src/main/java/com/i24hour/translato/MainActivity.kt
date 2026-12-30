@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
 
@@ -16,6 +17,9 @@ class MainActivity : Activity() {
     private lateinit var toggle: Button
     private lateinit var status: TextView
     private lateinit var pack: TextView
+    private lateinit var auto: Button
+    private lateinit var autoStatus: TextView
+    private lateinit var alwaysSection: View
     private lateinit var engine: TranslationEngine
     private var packReady = false
     private var packLoading = false
@@ -26,9 +30,13 @@ class MainActivity : Activity() {
         toggle = findViewById(R.id.toggle)
         status = findViewById(R.id.status)
         pack = findViewById(R.id.pack)
+        auto = findViewById(R.id.auto)
+        autoStatus = findViewById(R.id.auto_status)
+        alwaysSection = findViewById(R.id.always_section)
         engine = BubbleService.engineFactory()
 
         toggle.setOnClickListener { onToggle() }
+        auto.setOnClickListener { onAutoToggle() }
         pack.setOnClickListener { downloadPack() }
         downloadPack()
 
@@ -65,7 +73,21 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun render(running: Boolean) {
+    private fun onAutoToggle() {
+        val watcher = CopyWatcherService.instance
+        if (watcher == null) {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        } else {
+            watcher.disableSelf()
+            render(running = false, watching = false)
+        }
+    }
+
+    private fun render(running: Boolean, watching: Boolean = CopyWatcherService.instance != null) {
+        auto.setText(if (watching) R.string.turn_off else R.string.auto_turn_on)
+        autoStatus.setText(if (watching) R.string.auto_on else R.string.auto_off)
+        alwaysSection.visibility = if (watching) View.GONE else View.VISIBLE
+
         val allowed = Settings.canDrawOverlays(this)
         toggle.setText(
             when {

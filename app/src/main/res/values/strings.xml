@@ -25,4 +25,12 @@
     <string name="copy">Copy English</string>
     <string name="retry">Try again</string>
     <string name="close">Close</string>
+
+    <string name="auto_title">Only when I copy Chinese</string>
+    <string name="auto_off">The bubble stays hidden and appears for 15 seconds after you copy Chinese. In the next screen, open Translato (it may be under “Installed apps” or “Downloaded apps”) and turn it on.</string>
+    <string name="auto_on">On. Copy some Chinese in any app and the bubble will appear.</string>
+    <string name="auto_turn_on">Open accessibility settings</string>
+    <string name="always_title">Always show the bubble</string>
+    <string name="watcher_label">Translato: show when I copy Chinese</string>
+    <string name="watcher_description">Shows the Translato bubble after you copy Chinese text. To do this, Translato is told when you press a button or a message pops up, and when that looks like a copy it checks your clipboard. It cannot read the rest of your screen. Clipboard text stays on your phone.</string>
 </resources>

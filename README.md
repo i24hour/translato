@@ -8,6 +8,14 @@ languages ML Kit supports too.
   key and no server. Each language pack (about 30 MB) downloads once, then works offline.
 - **Without copying:** select text, open the ⋮ menu and choose Translato, or share text to it.
 
+## Two ways to show the bubble
+
+- **Only when I copy Chinese:** uses an accessibility service (`CopyWatcherService`) that
+  notices a Copy button or a "Copied" message, checks the clipboard, and shows the bubble
+  for 15 seconds if it holds Chinese. It does not request access to screen contents. Apps
+  that copy without either sign are missed.
+- **Always show the bubble:** needs only the "display over other apps" permission.
+
 ## Why you have to tap
 
 Since Android 10, an app may read the clipboard only while it has input focus. A bubble
