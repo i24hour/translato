@@ -23,4 +23,10 @@ object CopySignal {
     fun isCopyNotice(labels: List<CharSequence>): Boolean = labels.any { label ->
         label.length <= 80 && notices.any { label.contains(it, ignoreCase = true) }
     }
+
+    /** Whether a system popup showing [shown] is previewing [copied]. Previews of long text are cut short. */
+    fun isPreviewOf(shown: String, copied: String): Boolean {
+        val start = shown.trim().trimEnd('…', '.')
+        return start.isNotEmpty() && copied.trim().startsWith(start)
+    }
 }

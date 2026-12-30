@@ -56,9 +56,9 @@ class CopyWatcherTest {
         event(AccessibilityEvent.TYPE_VIEW_CLICKED, "Copy")
     }
 
-    private fun event(type: Int, label: String) {
+    private fun event(type: Int, label: String, from: String = "com.other.app") {
         val event = AccessibilityEvent.obtain(type)
-        event.packageName = "com.other.app"
+        event.packageName = from
         event.text.add(label)
         service.onAccessibilityEvent(event)
         ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS)
@@ -97,6 +97,40 @@ class CopyWatcherTest {
 
     @Test fun unrelatedClicksDoNotTouchTheClipboard() {
         event(AccessibilityEvent.TYPE_VIEW_CLICKED, "Send")
+        assertTrue(windows.isEmpty())
+    }
+
+    private fun clip(text: String) = service.getSystemService(ClipboardManager::class.java)
+        .setPrimaryClip(ClipData.newPlainText("", text))
+
+    private fun systemPopup(text: String) =
+        event(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED, text, "com.android.systemui")
+
+    @Test fun systemClipboardPreviewShowsBubble() {
+        clip("你好，明天十点见")
+        systemPopup("你好，明天…")
+        assertNotNull(bubble)
+    }
+
+    @Test fun otherChineseSystemPopupIsIgnored() {
+        clip("你好")
+        systemPopup("通知")
+        assertTrue(windows.isEmpty())
+    }
+
+    @Test fun previewOfEnglishHidesBubble() {
+        copy("你好")
+        clip("Hello")
+        systemPopup("Hello")
+        assertTrue(windows.isEmpty())
+    }
+
+    @Test fun noticeAboutOurOwnClipboardCheckIsIgnored() {
+        clip("你好")
+        event(
+            AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED,
+            "Translato pasted from your clipboard", "android"
+        )
         assertTrue(windows.isEmpty())
     }
 }

@@ -11,9 +11,10 @@ languages ML Kit supports too.
 ## Two ways to show the bubble
 
 - **Only when I copy Chinese:** uses an accessibility service (`CopyWatcherService`) that
-  notices a Copy button or a "Copied" message, checks the clipboard, and shows the bubble
-  for 15 seconds if it holds Chinese. It does not request access to screen contents. Apps
-  that copy without either sign are missed.
+  notices a copy, checks the clipboard, and shows the bubble for 15 seconds if it holds
+  Chinese. It works best on Android 13+, where the system shows a preview after every
+  copy. Older versions rely on a Copy button or "Copied" message, so some copies are
+  missed. The service does not request access to screen contents.
 - **Always show the bubble:** needs only the "display over other apps" permission.
 
 ## Why you have to tap
