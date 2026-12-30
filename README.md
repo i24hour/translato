@@ -1,1 +1,23 @@
-# translato
+# Translato
+
+An Android app that puts a small floating bubble over other apps. Copy text, tap the
+bubble, and read it in English. It is made mainly for Chinese, and handles the other
+languages ML Kit supports too.
+
+- **Private and free:** translation runs on the phone with Google ML Kit. There is no API
+  key and no server. Each language pack (about 30 MB) downloads once, then works offline.
+- **Without copying:** select text, open the ⋮ menu and choose Translato, or share text to it.
+
+## Why you have to tap
+
+Since Android 10, an app may read the clipboard only while it has input focus. A bubble
+therefore cannot see a copy happen in another app. Tapping it opens a panel that takes
+focus, which lets it read the clipboard.
+
+## Build
+
+Needs JDK 17+ and the Android SDK (platform 36).
+
+    ./gradlew testDebugUnitTest assembleDebug
+
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.

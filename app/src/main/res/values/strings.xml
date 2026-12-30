@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Translato</string>
+    <string name="tagline">Copy text in any app, then tap the bubble to read it in English.</string>
+    <string name="status_permission">Translato needs permission to show a bubble over other apps.</string>
+    <string name="status_off">The bubble is off.</string>
+    <string name="status_on">The bubble is on. Open any app and try it.</string>
+    <string name="allow_overlay">Allow the bubble</string>
+    <string name="turn_on">Turn on the bubble</string>
+    <string name="turn_off">Turn off</string>
+    <string name="tip">You can also select text, open the ⋮ menu and choose Translato, without copying it first.</string>
+    <string name="pack_loading">Downloading the Chinese pack (about 30 MB)…</string>
+    <string name="pack_ready">Chinese pack ready. It works offline.</string>
+    <string name="pack_failed">Could not download the Chinese pack. Check your internet, then tap here to retry.</string>
+    <string name="channel_name">Floating bubble</string>
+    <string name="notification_title">Translato is on</string>
+    <string name="notification_text">Copy text, then tap the bubble.</string>
+    <string name="bubble_description">Translate copied text</string>
+    <string name="language_to_english">%1$s → English</string>
+    <string name="translating">Translating… The first time a language is used, its pack is downloaded.</string>
+    <string name="nothing_copied">Nothing to translate. Copy some text first, then tap the bubble.</string>
+    <string name="already_english">This text is already in English.</string>
+    <string name="unknown_language">Could not tell which language this is.</string>
+    <string name="failed">Translation failed. If this language is new, check your internet so its pack can download.</string>
+    <string name="copy">Copy English</string>
+    <string name="retry">Try again</string>
+    <string name="close">Close</string>
+</resources>
