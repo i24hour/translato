@@ -32,22 +32,24 @@
     <string name="auto_turn_on">Open accessibility settings</string>
     <string name="always_title">Always show the bubble</string>
     <string name="watcher_label">Translato: show when I copy Chinese</string>
-    <string name="watcher_description">Shows the Translato bubble after you copy Chinese text. To do this, Translato is told when you press a button or a message pops up, and when that looks like a copy it checks your clipboard. It cannot read the rest of your screen. Copied text stays on your phone, unless you have added a DeepSeek key: then the text is sent to DeepSeek when you tap the bubble.</string>
+    <string name="watcher_description">Shows the Translato bubble after you copy Chinese text. To do this, Translato is told when you press a button or a message pops up, and when that looks like a copy it checks your clipboard. It cannot read the rest of your screen. Copied text stays on your phone, unless you have added a Sarvam key: then the text is sent to Sarvam AI when you tap the bubble.</string>
 
     <string name="to_english">Translated to English</string>
     <string name="key_title">Better translation with DeepSeek</string>
-    <string name="key_off">Off. Translation uses a small, basic model on your phone. Add your own DeepSeek API key for far more natural English. Text you translate is then sent to DeepSeek, which charges your account a small amount.</string>
-    <string name="key_on">On. Text you translate is sent to DeepSeek. Without internet, the basic model on your phone is used.</string>
-    <string name="key_hint">DeepSeek API key (starts with sk-)</string>
+    <string name="key_off">Off. Translation uses a small, basic model on your phone. Add your own Sarvam API key to use DeepSeek V4.1 Flash for far more natural English. Text you translate is then sent to Sarvam AI, which charges your account a small amount.</string>
+    <string name="key_on">On. Text you translate is sent to DeepSeek V4.1 Flash, run by Sarvam AI. Without internet, the basic model on your phone is used.</string>
+    <string name="key_hint">Sarvam API key (starts with sk_)</string>
     <string name="key_save">Check and save key</string>
     <string name="key_remove">Remove key</string>
-    <string name="key_get">Get a key from DeepSeek</string>
+    <string name="key_get">Get a key from Sarvam</string>
     <string name="key_checking">Checking the key…</string>
-    <string name="key_bad">DeepSeek did not accept this key. Copy the whole key and paste it again.</string>
-    <string name="key_no_balance">This key works, but the DeepSeek account has no credit. Top it up, then try again.</string>
-    <string name="key_unreachable">Could not reach DeepSeek. Check your internet and try again.</string>
-    <string name="key_no_browser">Open platform.deepseek.com in a browser to get a key.</string>
-    <string name="fallback_bad_key">Basic translation: DeepSeek did not accept your key. Open Translato to replace it.</string>
-    <string name="fallback_no_balance">Basic translation: your DeepSeek account has no credit left.</string>
+    <string name="key_bad">Sarvam did not accept this key. Copy the whole key and paste it again.</string>
+    <string name="key_no_balance">This key works, but the Sarvam account has no credit. Top it up, then try again.</string>
+    <string name="key_unreachable">Could not reach Sarvam. Check your internet and try again.</string>
+    <string name="key_no_browser">Open dashboard.sarvam.ai in a browser to get a key.</string>
+    <string name="fallback_bad_key">Basic translation: Sarvam did not accept your key. Open Translato to replace it.</string>
+    <string name="fallback_no_balance">Basic translation: your Sarvam account has no credit left.</string>
+    <string name="key_busy">Too many requests for your Sarvam plan right now. Wait a minute, then try again.</string>
+    <string name="fallback_busy">Basic translation: too many requests for your Sarvam plan. Wait a minute, then try again.</string>
     <string name="fallback_unavailable">Basic translation: DeepSeek could not be reached.</string>
 </resources>

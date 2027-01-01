@@ -123,6 +123,7 @@ class TranslationPanel(
     private fun DeepSeekException.Reason.message() = when (this) {
         DeepSeekException.Reason.BAD_KEY -> R.string.fallback_bad_key
         DeepSeekException.Reason.NO_BALANCE -> R.string.fallback_no_balance
+        DeepSeekException.Reason.BUSY -> R.string.fallback_busy
         DeepSeekException.Reason.UNAVAILABLE -> R.string.fallback_unavailable
     }
 

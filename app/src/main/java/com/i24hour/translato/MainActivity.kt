@@ -152,6 +152,7 @@ class MainActivity : Activity() {
                         when ((problem as? DeepSeekException)?.reason) {
                             DeepSeekException.Reason.BAD_KEY -> R.string.key_bad
                             DeepSeekException.Reason.NO_BALANCE -> R.string.key_no_balance
+                            DeepSeekException.Reason.BUSY -> R.string.key_busy
                             else -> R.string.key_unreachable
                         }
                     )
@@ -167,7 +168,7 @@ class MainActivity : Activity() {
 
     private fun openKeyPage() {
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://platform.deepseek.com/api_keys")))
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://dashboard.sarvam.ai")))
         } catch (_: ActivityNotFoundException) {
             keyStatus.setText(R.string.key_no_browser)
         }

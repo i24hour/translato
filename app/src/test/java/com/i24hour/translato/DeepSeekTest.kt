@@ -27,7 +27,7 @@ import org.robolectric.shadows.ShadowLooper
 class DeepSeekTest {
     private var status = 200
     private var finish = "stop"
-    private var authorization: String? = null
+    private var sentKey: String? = null
     private var request = JSONObject()
     private val server = MockWebServer()
     private val deepSeek by lazy { DeepSeek("http://127.0.0.1:${server.port}") }
@@ -35,7 +35,7 @@ class DeepSeekTest {
     @Before fun start() {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
-                authorization = request.getHeader("Authorization")
+                sentKey = request.getHeader("api-subscription-key")
                 this@DeepSeekTest.request = JSONObject(request.body.readUtf8())
                 return MockResponse().setResponseCode(status).setBody(
                     """{"choices":[{"finish_reason":"$finish","message":{"role":"assistant","content":" That’s awesome! "}}]}"""
@@ -54,14 +54,16 @@ class DeepSeekTest {
 
     @Test fun sendsTextAndReadsTranslation() {
         assertEquals("That’s awesome!", deepSeek.translate("sk-1", "太牛了\n\"哈哈\""))
-        assertEquals("Bearer sk-1", authorization)
-        assertEquals("disabled", request.getJSONObject("thinking").getString("type"))
+        assertEquals("sk-1", sentKey)
+        assertEquals("none", request.getString("reasoning_effort"))
         assertEquals("太牛了\n\"哈哈\"", request.getJSONArray("messages").getJSONObject(1).getString("content"))
     }
 
     @Test fun explainsFailures() {
-        status = 401
+        status = 403
         assertEquals(DeepSeekException.Reason.BAD_KEY, failure())
+        status = 429
+        assertEquals(DeepSeekException.Reason.BUSY, failure())
         status = 402
         assertEquals(DeepSeekException.Reason.NO_BALANCE, failure())
         status = 500

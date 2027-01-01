@@ -6,9 +6,9 @@ import java.net.URL
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** The user's own API key, kept in this app's private storage. */
+/** The user's own Sarvam API key, kept in this app's private storage. */
 class KeyStore(context: Context) {
-    private val preferences = context.applicationContext.getSharedPreferences("deepseek", Context.MODE_PRIVATE)
+    private val preferences = context.applicationContext.getSharedPreferences("sarvam", Context.MODE_PRIVATE)
 
     var key: String?
         get() = preferences.getString("key", null)
@@ -16,11 +16,11 @@ class KeyStore(context: Context) {
 }
 
 class DeepSeekException(val reason: Reason) : Exception(reason.name) {
-    enum class Reason { BAD_KEY, NO_BALANCE, UNAVAILABLE }
+    enum class Reason { BAD_KEY, NO_BALANCE, BUSY, UNAVAILABLE }
 }
 
-/** Translates with DeepSeek's chat API. Calls block, so keep them off the main thread. */
-class DeepSeek(private val baseUrl: String = "https://api.deepseek.com") {
+/** Translates with the DeepSeek model that Sarvam AI hosts. Calls block, so keep them off the main thread. */
+class DeepSeek(private val baseUrl: String = "https://api.sarvam.ai/v2") {
 
     fun translate(key: String, text: String): String = try {
         request(key, text)
@@ -32,9 +32,10 @@ class DeepSeek(private val baseUrl: String = "https://api.deepseek.com") {
 
     private fun request(key: String, text: String): String {
         val body = JSONObject()
-            .put("model", "deepseek-flash")
+            .put("model", "deepseekv4.1-flash-1214")
             // Thinking is on by default and would add seconds to every tap.
-            .put("thinking", JSONObject().put("type", "disabled"))
+            .put("reasoning_effort", "none")
+            .put("max_tokens", 8000)
             .put(
                 "messages", JSONArray()
                     .put(JSONObject().put("role", "system").put("content", PROMPT))
@@ -47,12 +48,13 @@ class DeepSeek(private val baseUrl: String = "https://api.deepseek.com") {
             connection.requestMethod = "POST"
             connection.doOutput = true
             connection.setRequestProperty("Content-Type", "application/json")
-            connection.setRequestProperty("Authorization", "Bearer $key")
+            connection.setRequestProperty("api-subscription-key", key)
             connection.outputStream.use { it.write(body.toString().toByteArray()) }
             when (connection.responseCode) {
                 200 -> Unit
-                401 -> throw DeepSeekException(DeepSeekException.Reason.BAD_KEY)
+                401, 403 -> throw DeepSeekException(DeepSeekException.Reason.BAD_KEY)
                 402 -> throw DeepSeekException(DeepSeekException.Reason.NO_BALANCE)
+                429 -> throw DeepSeekException(DeepSeekException.Reason.BUSY)
                 else -> throw DeepSeekException(DeepSeekException.Reason.UNAVAILABLE)
             }
             val choice = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })

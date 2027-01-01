@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Keeps the DeepSeek key on this phone. -->
+<!-- Keeps the Sarvam key on this phone. -->
 <data-extraction-rules>
     <cloud-backup><exclude domain="sharedpref" path="." /></cloud-backup>
     <device-transfer><exclude domain="sharedpref" path="." /></device-transfer>
