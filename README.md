@@ -4,8 +4,12 @@ An Android app that puts a small floating bubble over other apps. Copy text, tap
 bubble, and read it in English. It is made mainly for Chinese, and handles the other
 languages ML Kit supports too.
 
-- **Private and free:** translation runs on the phone with Google ML Kit. There is no API
-  key and no server. Each language pack (about 30 MB) downloads once, then works offline.
+- **Good translation:** add your own DeepSeek API key in the app. Text is sent to DeepSeek
+  when you ask for a translation, and DeepSeek bills your account. The key is stored only
+  on the phone.
+- **Basic translation:** without a key, or without internet, Google ML Kit translates on the
+  phone. It is free and private, but much rougher. Each language pack (about 30 MB)
+  downloads once.
 - **Without copying:** select text, open the ⋮ menu and choose Translato, or share text to it.
 
 ## Two ways to show the bubble

@@ -64,7 +64,7 @@ class BubbleFlowTest {
 
     @After fun stopBubble() {
         controller.destroy()
-        BubbleService.engineFactory = ::MlKitEngine
+        BubbleService.engineFactory = { DefaultEngine(it) }
     }
 
     private fun touch(view: View, action: Int, x: Float = 5f, y: Float = 5f) {
@@ -116,6 +116,14 @@ class BubbleFlowTest {
         engine.next = Result.Translated("zh", "Hello")
         panel!!.findViewById<View>(R.id.retry).performClick()
         assertEquals("Hello", text(R.id.translation))
+    }
+
+    @Test fun basicTranslationSaysWhyDeepSeekWasNotUsed() {
+        engine.next = Result.Translated("zh", "Hello", DeepSeekException.Reason.NO_BALANCE)
+        controller.get().onStartCommand(Intent().putExtra("text", "你好"), 0, 2)
+        assertEquals("Hello", text(R.id.translation))
+        assertEquals(View.VISIBLE, panel!!.findViewById<View>(R.id.note).visibility)
+        capture(panel!!, "panel_fallback")
     }
 
     @Test fun slowTapOnBubbleClosesOpenPanel() {

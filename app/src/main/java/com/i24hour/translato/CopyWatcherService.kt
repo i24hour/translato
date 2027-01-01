@@ -41,7 +41,7 @@ class CopyWatcherService : AccessibilityService() {
         super.onCreate()
         windowManager = getSystemService(WindowManager::class.java)
         clipboard = getSystemService(ClipboardManager::class.java)
-        engine = BubbleService.engineFactory()
+        engine = BubbleService.engineFactory(this)
         bubble = Bubble(this, engine, LayoutParams.TYPE_ACCESSIBILITY_OVERLAY) { bubble.hide() }
     }
 

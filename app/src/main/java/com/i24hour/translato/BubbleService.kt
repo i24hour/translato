@@ -24,7 +24,7 @@ class BubbleService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        engine = engineFactory()
+        engine = engineFactory(this)
         bubble = Bubble(this, engine, LayoutParams.TYPE_APPLICATION_OVERLAY)
         isRunning = true
     }
@@ -86,7 +86,7 @@ class BubbleService : Service() {
             private set
 
         /** Replaced in tests. */
-        internal var engineFactory: () -> TranslationEngine = ::MlKitEngine
+        internal var engineFactory: (Context) -> TranslationEngine = { DefaultEngine(it) }
 
         fun start(context: Context, text: String? = null) {
             context.startForegroundService(

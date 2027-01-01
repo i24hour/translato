@@ -36,6 +36,7 @@ class TranslationPanel(
     private val header: TextView
     private val original: TextView
     private val translation: TextView
+    private val note: TextView
     private val copy: View
     private val retry: View
     private var open = false
@@ -46,6 +47,7 @@ class TranslationPanel(
         header = root.findViewById(R.id.header)
         original = root.findViewById(R.id.original)
         translation = root.findViewById(R.id.translation)
+        note = root.findViewById(R.id.note)
         copy = root.findViewById(R.id.copy)
         retry = root.findViewById(R.id.retry)
         root.findViewById<View>(R.id.close).setOnClickListener { close() }
@@ -84,6 +86,7 @@ class TranslationPanel(
         original.visibility = View.VISIBLE
         retry.visibility = View.GONE
         copy.visibility = View.GONE
+        note.visibility = View.GONE
         showMessage(R.string.translating)
         engine.translate(text) { result -> if (open) showResult(text, result) }
     }
@@ -91,8 +94,15 @@ class TranslationPanel(
     private fun showResult(text: String, result: Result) {
         when (result) {
             is Result.Translated -> {
+                // Empty when the language is not known.
                 val language = Locale.forLanguageTag(result.language).getDisplayLanguage(Locale.ENGLISH)
-                header.text = context.getString(R.string.language_to_english, language)
+                header.text =
+                    if (language.isEmpty()) context.getString(R.string.to_english)
+                    else context.getString(R.string.language_to_english, language)
+                result.fallback?.let {
+                    note.setText(it.message())
+                    note.visibility = View.VISIBLE
+                }
                 translation.text = result.text
                 copy.visibility = View.VISIBLE
                 copy.setOnClickListener {
@@ -108,6 +118,12 @@ class TranslationPanel(
                 retry.setOnClickListener { translate(text) }
             }
         }
+    }
+
+    private fun DeepSeekException.Reason.message() = when (this) {
+        DeepSeekException.Reason.BAD_KEY -> R.string.fallback_bad_key
+        DeepSeekException.Reason.NO_BALANCE -> R.string.fallback_no_balance
+        DeepSeekException.Reason.UNAVAILABLE -> R.string.fallback_unavailable
     }
 
     private fun showMessage(message: Int) {

@@ -1,5 +1,6 @@
 package com.i24hour.translato
 
+import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import com.google.android.gms.tasks.Tasks
@@ -11,7 +12,12 @@ import com.google.mlkit.nl.translate.TranslatorOptions
 import java.util.concurrent.Executors
 
 sealed interface Result {
-    data class Translated(val language: String, val text: String) : Result
+    /** [fallback] says why DeepSeek was not used although the user set it up. */
+    data class Translated(
+        val language: String,
+        val text: String,
+        val fallback: DeepSeekException.Reason? = null,
+    ) : Result
     data object AlreadyEnglish : Result
     data object UnknownLanguage : Result
     data object Failed : Result
@@ -27,7 +33,18 @@ interface TranslationEngine {
     fun close()
 }
 
-class MlKitEngine : TranslationEngine {
+/**
+ * Uses DeepSeek when the user has added a key. Without one, or when DeepSeek cannot be
+ * reached, uses ML Kit's much smaller model on the phone.
+ */
+class DefaultEngine(
+    context: Context,
+    private val deepSeek: DeepSeek = DeepSeek(),
+) : TranslationEngine {
+    private val keys = KeyStore(context)
+
+    // A slow request must not hold up the next one.
+    private val requests = Executors.newCachedThreadPool()
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
 
@@ -35,7 +52,7 @@ class MlKitEngine : TranslationEngine {
     private val translators = mutableMapOf<String, Translator>()
     private val identifier by lazy { LanguageIdentification.getClient() }
 
-    override fun translate(text: String, onResult: (Result) -> Unit) = worker.execute {
+    override fun translate(text: String, onResult: (Result) -> Unit) = requests.execute {
         val result = runCatching { translateBlocking(text) }.getOrDefault(Result.Failed)
         main.post { onResult(result) }
     }
@@ -46,21 +63,35 @@ class MlKitEngine : TranslationEngine {
     }
 
     override fun close() {
+        requests.shutdown()
         worker.execute { translators.values.forEach { it.close() } }
         worker.shutdown()
     }
 
     private fun translateBlocking(text: String): Result {
         val tag = Script.languageOf(text) ?: Tasks.await(identifier.identifyLanguage(text))
-        val language = TranslateLanguage.fromLanguageTag(tag) ?: return Result.UnknownLanguage
-        if (language == TranslateLanguage.ENGLISH) return Result.AlreadyEnglish
+        if (tag == TranslateLanguage.ENGLISH) return Result.AlreadyEnglish
 
+        val key = keys.key ?: return translateOnPhone(text, tag, null)
+        return try {
+            Result.Translated(tag, deepSeek.translate(key, text))
+        } catch (e: DeepSeekException) {
+            translateOnPhone(text, tag, e.reason)
+        }
+    }
+
+    private fun translateOnPhone(text: String, tag: String, fallback: DeepSeekException.Reason?): Result {
+        val language = TranslateLanguage.fromLanguageTag(tag) ?: return Result.UnknownLanguage
+        return worker.submit<Result> { translateWithMlKit(text, language, fallback) }.get()
+    }
+
+    private fun translateWithMlKit(text: String, language: String, fallback: DeepSeekException.Reason?): Result {
         val translator = readyTranslator(language)
         // Line by line, so paragraphs and lists keep their shape.
         val translated = text.lines().joinToString("\n") { line ->
             if (line.isBlank()) "" else Tasks.await(translator.translate(line))
         }
-        return Result.Translated(language, translated)
+        return Result.Translated(language, translated, fallback)
     }
 
     private fun readyTranslator(language: String): Translator {

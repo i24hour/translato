@@ -47,7 +47,7 @@ class CopyWatcherTest {
 
     @After fun stop() {
         controller.destroy()
-        BubbleService.engineFactory = ::MlKitEngine
+        BubbleService.engineFactory = { DefaultEngine(it) }
     }
 
     private fun copy(text: String) {

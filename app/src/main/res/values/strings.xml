@@ -10,14 +10,14 @@
     <string name="turn_off">Turn off</string>
     <string name="tip">You can also select text, open the ⋮ menu and choose Translato, without copying it first.</string>
     <string name="pack_loading">Downloading the Chinese pack (about 30 MB)…</string>
-    <string name="pack_ready">Chinese pack ready. It works offline.</string>
+    <string name="pack_ready">Chinese pack ready. Basic translation works offline.</string>
     <string name="pack_failed">Could not download the Chinese pack. Check your internet, then tap here to retry.</string>
     <string name="channel_name">Floating bubble</string>
     <string name="notification_title">Translato is on</string>
     <string name="notification_text">Copy text, then tap the bubble.</string>
     <string name="bubble_description">Translate copied text</string>
     <string name="language_to_english">%1$s → English</string>
-    <string name="translating">Translating… The first time a language is used, its pack is downloaded.</string>
+    <string name="translating">Translating…</string>
     <string name="nothing_copied">Nothing to translate. Copy some text first, then tap the bubble.</string>
     <string name="already_english">This text is already in English.</string>
     <string name="unknown_language">Could not tell which language this is.</string>
@@ -32,5 +32,22 @@
     <string name="auto_turn_on">Open accessibility settings</string>
     <string name="always_title">Always show the bubble</string>
     <string name="watcher_label">Translato: show when I copy Chinese</string>
-    <string name="watcher_description">Shows the Translato bubble after you copy Chinese text. To do this, Translato is told when you press a button or a message pops up, and when that looks like a copy it checks your clipboard. It cannot read the rest of your screen. Clipboard text stays on your phone.</string>
+    <string name="watcher_description">Shows the Translato bubble after you copy Chinese text. To do this, Translato is told when you press a button or a message pops up, and when that looks like a copy it checks your clipboard. It cannot read the rest of your screen. Copied text stays on your phone, unless you have added a DeepSeek key: then the text is sent to DeepSeek when you tap the bubble.</string>
+
+    <string name="to_english">Translated to English</string>
+    <string name="key_title">Better translation with DeepSeek</string>
+    <string name="key_off">Off. Translation uses a small, basic model on your phone. Add your own DeepSeek API key for far more natural English. Text you translate is then sent to DeepSeek, which charges your account a small amount.</string>
+    <string name="key_on">On. Text you translate is sent to DeepSeek. Without internet, the basic model on your phone is used.</string>
+    <string name="key_hint">DeepSeek API key (starts with sk-)</string>
+    <string name="key_save">Check and save key</string>
+    <string name="key_remove">Remove key</string>
+    <string name="key_get">Get a key from DeepSeek</string>
+    <string name="key_checking">Checking the key…</string>
+    <string name="key_bad">DeepSeek did not accept this key. Copy the whole key and paste it again.</string>
+    <string name="key_no_balance">This key works, but the DeepSeek account has no credit. Top it up, then try again.</string>
+    <string name="key_unreachable">Could not reach DeepSeek. Check your internet and try again.</string>
+    <string name="key_no_browser">Open platform.deepseek.com in a browser to get a key.</string>
+    <string name="fallback_bad_key">Basic translation: DeepSeek did not accept your key. Open Translato to replace it.</string>
+    <string name="fallback_no_balance">Basic translation: your DeepSeek account has no credit left.</string>
+    <string name="fallback_unavailable">Basic translation: DeepSeek could not be reached.</string>
 </resources>

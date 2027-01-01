@@ -2,6 +2,7 @@ package com.i24hour.translato
 
 import android.Manifest
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -10,7 +11,9 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
+import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
 
@@ -21,6 +24,11 @@ class MainActivity : Activity() {
     private lateinit var autoStatus: TextView
     private lateinit var alwaysSection: View
     private lateinit var engine: TranslationEngine
+    private lateinit var keys: KeyStore
+    private lateinit var keyInput: EditText
+    private lateinit var keyStatus: TextView
+    private lateinit var keySave: Button
+    private lateinit var keyGet: Button
     private var packReady = false
     private var packLoading = false
 
@@ -33,11 +41,19 @@ class MainActivity : Activity() {
         auto = findViewById(R.id.auto)
         autoStatus = findViewById(R.id.auto_status)
         alwaysSection = findViewById(R.id.always_section)
-        engine = BubbleService.engineFactory()
+        engine = BubbleService.engineFactory(this)
+        keys = KeyStore(this)
+        keyInput = findViewById(R.id.key_input)
+        keyStatus = findViewById(R.id.key_status)
+        keySave = findViewById(R.id.key_save)
+        keyGet = findViewById(R.id.key_get)
 
         toggle.setOnClickListener { onToggle() }
         auto.setOnClickListener { onAutoToggle() }
         pack.setOnClickListener { downloadPack() }
+        keySave.setOnClickListener { if (keys.key == null) saveKey() else removeKey() }
+        keyGet.setOnClickListener { openKeyPage() }
+        renderKey()
         downloadPack()
 
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -105,6 +121,58 @@ class MainActivity : Activity() {
         )
     }
 
+    private fun renderKey() {
+        val saved = keys.key != null
+        keyStatus.setText(if (saved) R.string.key_on else R.string.key_off)
+        keySave.setText(if (saved) R.string.key_remove else R.string.key_save)
+        keyInput.visibility = if (saved) View.GONE else View.VISIBLE
+        keyGet.visibility = if (saved) View.GONE else View.VISIBLE
+    }
+
+    /** Tries the key before keeping it, so a typo shows up here and not in the bubble. */
+    private fun saveKey() {
+        val key = keyInput.text.toString().trim()
+        if (key.isEmpty() || key.any { it !in '!'..'~' }) {
+            keyStatus.setText(R.string.key_bad)
+            return
+        }
+        keySave.isEnabled = false
+        keyStatus.setText(R.string.key_checking)
+        thread {
+            val problem = runCatching { deepSeekFactory().translate(key, "你好") }.exceptionOrNull()
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                keySave.isEnabled = true
+                if (problem == null) {
+                    keys.key = key
+                    keyInput.text.clear()
+                    renderKey()
+                } else {
+                    keyStatus.setText(
+                        when ((problem as? DeepSeekException)?.reason) {
+                            DeepSeekException.Reason.BAD_KEY -> R.string.key_bad
+                            DeepSeekException.Reason.NO_BALANCE -> R.string.key_no_balance
+                            else -> R.string.key_unreachable
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    private fun removeKey() {
+        keys.key = null
+        renderKey()
+    }
+
+    private fun openKeyPage() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://platform.deepseek.com/api_keys")))
+        } catch (_: ActivityNotFoundException) {
+            keyStatus.setText(R.string.key_no_browser)
+        }
+    }
+
     private fun downloadPack() {
         if (packReady || packLoading) return
         packLoading = true
@@ -114,5 +182,10 @@ class MainActivity : Activity() {
             packReady = ok
             pack.setText(if (ok) R.string.pack_ready else R.string.pack_failed)
         }
+    }
+
+    companion object {
+        /** Replaced in tests. */
+        internal var deepSeekFactory: () -> DeepSeek = { DeepSeek() }
     }
 }
